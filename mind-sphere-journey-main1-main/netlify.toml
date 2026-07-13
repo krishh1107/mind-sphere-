@@ -1,0 +1,49 @@
+# Netlify Configuration for MindSphere (TanStack Start / SSR)
+
+[build]
+  command = "npm run build"
+  publish = "dist/client"
+
+[build.environment]
+  # Vite 8 requires Node 20.19+ or 22.12+. This must match (or be newer
+  # than) the version in .nvmrc — Netlify's NODE_VERSION build variable
+  # takes priority over .nvmrc, so keep both in sync.
+  NODE_VERSION = "22.18.0"
+
+# Development settings (used by `netlify dev`, not required for
+# `vite dev` since @netlify/vite-plugin-tanstack-start already emulates
+# the Netlify platform locally)
+[dev]
+  command = "npm run dev"
+  port = 5173
+
+# NOTE: no [[redirects]] catch-all to /index.html here.
+# This is a server-rendered TanStack Start app (Nitro serverless
+# function), not a static SPA — there is no index.html to fall back to.
+# @netlify/vite-plugin-tanstack-start wires up routing to the generated
+# Netlify Function automatically.
+
+# Cache immutable, hashed build assets aggressively.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Security headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Environment variables for production
+[context.production]
+  environment = { NODE_ENV = "production" }
+
+[context.deploy-preview]
+  environment = { NODE_ENV = "development" }
+
+[context.branch-deploy]
+  environment = { NODE_ENV = "development" }
